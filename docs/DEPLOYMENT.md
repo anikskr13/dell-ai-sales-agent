@@ -1,6 +1,6 @@
 # Render deployment runbook
 
-Status on 16 December 2026 — locally tested containers and schema, no public deployment. The spending ceiling is ₹0. No paid plan, disk, dedicated background worker, cron service or subscription is part of this Blueprint.
+Status on 16 December 2026 — **Public Render deployment completed** at [https://atlas-laptop-advisor.onrender.com](https://atlas-laptop-advisor.onrender.com). All three free-tier services in the Singapore region are provisioned and operational (`atlas-laptop-advisor` Docker web service, `atlas-sales` PostgreSQL 16, and `atlas-queue` Valkey 8 / Redis-compatible service), with Groq API and Mailtrap sandbox SMTP configured via Render environment variables. The spending ceiling is ₹0. No paid plan, disk, dedicated background worker, cron service or subscription is part of this Blueprint.
 
 ## Before connecting accounts
 
@@ -31,22 +31,36 @@ The ignore check should print `.env` and the tracked-file check should print not
 4. Apply only after the console confirms eligibility and zero charges. Watch the web service build. The Dockerfile builds React, installs CPU ONNX Runtime, verifies model hashes, and bundles the frontend. At startup the script runs migrations and seed before starting all three processes. A seed initializes the manager once. Editing ADMIN_PASSWORD later does not rotate the stored hash.
 5. Check logs for migration success and the healthy /api/health endpoint. Copy the actual HTTPS URL displayed by Render. Automatic deployment is disabled. After subsequent pushes use **Manual Deploy → Deploy latest commit** when quota permits. Blueprint configuration changes may also require a Blueprint sync.
 
-## 3. Verify the actual URL
+## 3. Public deployment verification & boundaries
 
-Replace the placeholder with the URL shown on Render. Never publish an untested URL.
+Deployed public URL: **[https://atlas-laptop-advisor.onrender.com](https://atlas-laptop-advisor.onrender.com)**
+
+### Verified on the public deployment
+
+- Public HTTPS access to the web application and API endpoints.
+- Customer registration and authentication.
+- Live Groq `openai/gpt-oss-120b` conversation and product recommendations with rendered product cards.
+- Admin authentication and cloud PostgreSQL integration (`atlas-sales` reflects newly created cloud leads in the analytics dashboard).
+
+### Not yet verified on the public deployment
+
+- External Mailtrap sandbox SMTP email delivery from the hosted Render instance.
+- Automatic `08:00 Asia/Kolkata` daily scheduled report execution on Render.
+- Public Render container restart / database persistence checks and full re-execution of every production edge-case scenario.
+
+### Operational checks for future updates
+
+Replace `<url>` with `https://atlas-laptop-advisor.onrender.com` if running smoke checks after a manual deploy:
 
 ```powershell
-$base = 'https://REPLACE-WITH-ACTUAL-HOST'
+$base = 'https://atlas-laptop-advisor.onrender.com'
 Invoke-RestMethod "$base/api/health"
 Invoke-RestMethod "$base/api/products?budget=70000"
 ```
 
-1. Verify the page, registration, login and a fresh 120B chat. Confirm the source links, two coding matches and unauthorized discount refusal.
-2. Use two fictional accounts. Confirm an order on one. Enable sandbox email and schedule a reminder on the other. Verify the dashboard, inbox isolation and actual sandbox receipt. To test a due job on a controlled preview, temporarily enable DEMO_MODE, redeploy, use the manager's demo trigger during contact hours, then disable it. Recheck quota before redeploying.
-3. Keep the service awake through the 08:00 tick for a real scheduling check or verify the previous-day catch-up after it wakes. Inspect the report and mailbox. Restart from the Render dashboard and confirm the same history, queue and conversions. Record timestamps and the observed URL in the checklist only after these checks.
-4. Free hosting cannot guarantee delivery while asleep. On wake, due jobs are reclaimed and the prior day can catch up. More than a day asleep can leave report gaps. A permanently running worker plus scheduler and persistent database would require separate infrastructure or existing capacity outside this zero-spend preview. Do not rely on this preview as a production deployment.
-5. If a check fails, inspect service logs, the actual provider rate limits, internal connection references, sandbox credentials, database expiry and memory. Keep sensitive values out of screenshots. Back up authorized data before expiry. Remove unneeded preview resources through the owner account when finished, after preserving required data.
+1. Free hosting cannot guarantee background job execution while asleep (sleeps after 15 minutes of inactivity). On wake, due jobs are reclaimed and the prior day's report can catch up; more than a day asleep can leave report gaps. A permanently running worker plus scheduler and persistent database would require separate infrastructure or a paid plan outside this zero-spend deployment.
+2. If troubleshooting a deployment, inspect Render service logs, provider rate limits, internal connection references, sandbox credentials, database expiry (30-day free Postgres limit), and memory usage. Keep sensitive values out of screenshots and public logs.
 
-## Local deployment evidence
+## Local pre-deployment container evidence
 
-The Blueprint parsed with PyYAML and validated against [Render's JSON schema](https://render.com/schema/render.yaml.json). The Render image was built using a local wheel cache, started with a separate PostgreSQL database and Redis logical database, and tested under a 512 MiB Docker memory cap. A real 120B coding query returned I5440 and I3530. One post-chat sample showed 364.6 MiB. This is a point measurement on local CPU. Render CPU speed, remote SMTP, account eligibility, external URLs, cold starts and uptime remain unverified.
+Prior to Render provisioning, the Blueprint parsed with PyYAML and validated against [Render's JSON schema](https://render.com/schema/render.yaml.json). The Render image (`backend/Dockerfile.render`) was tested locally against a separate PostgreSQL database and Redis logical database under a 512 MiB Docker memory cap, where a real 120B coding query returned `I5440` and `I3530` with a post-chat memory sample of 364.6 MiB. Note that external Mailtrap delivery, automated 08:00 scheduled reporting, public restart persistence, and long-term free-tier uptime remain unverified on the live Render instance.
