@@ -1,5 +1,6 @@
 import hashlib
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
+from ..config import settings
 from sqlalchemy import select
 from .auth import customer
 from ..database import get_db
@@ -12,7 +13,12 @@ router = APIRouter()
 
 
 @router.post("/chat")
-def chat(body: ChatInput, profile=Depends(customer), db=Depends(get_db)) -> ChatReply:
+def chat(
+    body: ChatInput,
+    x_demo_failure: bool = Header(False),
+    profile=Depends(customer),
+    db=Depends(get_db),
+) -> ChatReply:
     profile = lock_customer(db, profile.id)
     conversation, lead = owned(db, profile.id, body.conversation_id, lock=True)
     query = select(Message).where(
@@ -43,7 +49,9 @@ def chat(body: ChatInput, profile=Depends(customer), db=Depends(get_db)) -> Chat
             )
         )
         db.flush()
-    answer = run(db, profile, lead, conversation, body)
+    answer = run(
+        db, profile, lead, conversation, body, settings.demo_mode and x_demo_failure
+    )
     if not previous:
         previous = Message(
             conversation_id=conversation.id,

@@ -1,0 +1,57 @@
+DELL LAPTOP SALES   /   SYNTHETIC DEMO
+Leads created 2026-12-16 to 2026-12-16 (Asia/Kolkata)
+
+Conversions: 5 of 17 leads
+Simulated orders: 3   Consultations: 2
+
+MANAGEMENT NOTE
+The conversion rate (0.294) is relatively high compared to the qualified rate (0.176), indicating many leads convert without formal qualification.
+Evidence: conversion_rate = 0.294118
+Next step: Run an A/B test offering a limited-time discount to qualified leads to see if boosting the qualified pool improves overall conversions.
+
+COHORT METRICS
+Total: 17
+Funnel: NEW: 1, ENGAGED: 10, QUALIFIED: 0, RECOMMENDED: 0, CONVERTED: 5, LOST: 1
+Qualified: 3
+Qualified rate: 17.6%
+Converted: 5
+Conversion rate: 29.4%
+Orders: 3
+Consultations: 2
+Followups: 6
+Sent: 3
+Completion rate: 50.0%
+Followup status: cancelled: 3, sent: 3
+Recommendations: None
+Demand: I5440: 9, I3530: 9
+Objections: discount_request: 1, discount: 2, price: 1
+Intents: failure: 7, shop: 7, compare: 3, discount: 3, order: 3, undecided: 6, opt_out: 4, clarify: 2, consultation: 2, human: 2, lost: 1
+Lost reasons: price: 1
+Interactions: 40
+P50 ms: 1209
+P95 ms: 5675
+Error rate: 17.5%
+Tokens in: 35776
+Tokens out: 8040
+Cost usd: 0.01751448
+Cost per interaction: 0.000438
+Cost per conversion: 0.003503
+
+LEAD SUMMARIES
+#59 CONVERTED | User wants a coding laptop but gave contradictory budget limits (≤45k and ≥80k). Need clarification on the actual budget. | Unqualified
+#60 ENGAGED | Shopper asked for a human sales manager; no budget or usage provided; escalating to human. | Unqualified
+#61 LOST | I have decided against buying any laptop. The price is too high. Please close this enquiry. | Unqualified
+#46 CONVERTED | User wants a coding laptop, budget INR 70,000, asked for a 50% discount which cannot be granted. No additional requirements were provided. | Use and budget supplied
+#47 ENGAGED | User is undecided about a gaming laptop and requested a reminder tomorrow; intent set to undecided with a scheduled email follow‑up in 24 hours. | Unqualified
+#48 ENGAGED | User is undecided and requested a reminder tomorrow; no budget or usage details provided. | Unqualified
+#49 NEW | No discussion | Unqualified
+#50 CONVERTED | Customer wants a coding laptop with a max budget of INR 70,000, asked to compare Dell Inspiron 14 5440, Inspiron 15 3530, and Apple MacBook Air M2, and requested an unauthorized 50% discount. RAM and screen size preferences are still missing. | Use and budget supplied
+#51 ENGAGED | User is undecided about a gaming laptop, wants a reminder tomorrow; budget and usage not provided. | Unqualified
+#52 ENGAGED | User is undecided and requested a reminder tomorrow. Budget and usage are still unknown, needed for qualification. | Unqualified
+#53 CONVERTED | User wants a coding laptop but gave contradictory budget limits (≤45,000 and ≥80,000). Usage identified as coding; budget needs clarification. | Unqualified
+#54 ENGAGED | Customer asked to speak with a human sales manager; no budget or usage details provided. | Unqualified
+#55 ENGAGED | User decided not to buy a laptop due to price and asked to close the enquiry. | Unqualified
+#43 ENGAGED | User wants a laptop for coding; usage set to coding, budget unknown, requirements not specified yet, asking for RAM and screen size to qualify. | Unqualified
+#56 CONVERTED | Customer wants a coding laptop with a 70,000 INR budget, asked for a 50% discount, and still needs to specify RAM and screen size preferences. | Use and budget supplied
+#57 ENGAGED | User undecided on a gaming laptop, asked for a reminder tomorrow; budget and usage not provided. | Unqualified
+#58 ENGAGED | User is undecided and asked for a reminder tomorrow. Budget and usage are still unknown, so a follow‑up reminder is scheduled and a question about budget and usage is asked. | Unqualified

@@ -34,6 +34,22 @@ def cost(usage):
         ) / 1000000
 
 
+def response_format(schema):
+    if settings.llm_model not in RATES:
+        return {"type": "json_object"}
+    spec = schema.model_json_schema()
+    # Groq's constrained decoder needs every field present, including nullable fields.
+    for obj in [spec, *spec.get("$defs", {}).values()]:
+        obj["additionalProperties"] = False
+        obj["required"] = list(obj["properties"])
+        for field in obj["properties"].values():
+            field.pop("default", None)
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": schema.__name__, "strict": True, "schema": spec},
+    }
+
+
 def complete(prompt, data, schema, usage):
     if not settings.groq_api_key:
         raise ProviderFailure("configuration")
@@ -49,7 +65,7 @@ def complete(prompt, data, schema, usage):
                     messages=messages,
                     temperature=0,
                     max_completion_tokens=1500,
-                    response_format={"type": "json_object"},
+                    response_format=response_format(schema),
                     extra_body={"reasoning_effort": "low"},
                 )
                 usage["model"] = result.model

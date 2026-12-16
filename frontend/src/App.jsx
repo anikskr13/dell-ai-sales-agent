@@ -129,13 +129,13 @@ function Login({ login }) {
         />
         <div className="posterFoot">
           <span>ATLAS &nbsp; / &nbsp; LAPTOP STUDIO</span>
-          <span>01 — 03</span>
+          <span>DELL RANGE</span>
         </div>
       </section>
     </main>
   );
 }
-function App() {
+export default function App() {
   const [session, setSession] = useState(
     JSON.parse(sessionStorage.getItem("session")),
   );
@@ -171,4 +171,5 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<App />);

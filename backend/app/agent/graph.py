@@ -16,6 +16,8 @@ STOP = re.compile(
 
 
 def apply_requirements(lead, analysis):
+    if lead.stage == "NEW":
+        lead.stage = "ENGAGED"
     if lead.stage in CLOSED or analysis.contradictory:
         return
     if analysis.budget:
@@ -27,8 +29,6 @@ def apply_requirements(lead, analysis):
         **lead.requirements,
         **{key: value for key, value in changes.items() if value},
     }
-    if lead.stage == "NEW":
-        lead.stage = "ENGAGED"
     if lead.budget and lead.usage:
         if lead.stage == "ENGAGED":
             lead.stage = "QUALIFIED"
@@ -87,9 +87,18 @@ def compose(state, lead):
                 "everyday": "a larger workspace for multitasking",
             }[card["category"]]
             parts.append(
-                f"{card['name']} — {spec['screen_inches']}″, {spec['ram_gb']} GB RAM and {reason}. Demo ₹{float(card['price_inr']):,.0f}."
+                f"{card['name']} — {spec['screen_inches']}″, {spec['ram_gb']} GB RAM and {reason}. Demo ₹{float(card['price_inr']):,.2f}."
             )
-    elif analysis.intent in ("shop", "clarify") and (not lead.budget or not lead.usage):
+    elif (
+        analysis.intent in ("shop", "clarify")
+        and (not lead.budget or not lead.usage)
+        and not any(
+            "?" in part
+            and ("budget" in part.lower() if not lead.budget else "use" in part.lower())
+            for part in parts
+        )
+    ):
+        parts = [part for part in parts if "?" not in part]
         parts.append(
             "What is your maximum budget in INR?"
             if not lead.budget
@@ -103,7 +112,7 @@ def compose(state, lead):
     )
 
 
-def run(db, profile, lead, conversation, body):
+def run(db, profile, lead, conversation, body, simulate_failure=False):
     started = perf_counter()
     usage = llm.meter()
 
@@ -135,6 +144,20 @@ def run(db, profile, lead, conversation, body):
                 summary=conversation.summary,
                 proposed_action="opt_out",
             )
+        elif (
+            not body.confirmation
+            and re.search(
+                r"\bclose (this|my|the) (enquiry|inquiry|lead)\b", body.message, re.I
+            )
+            and not re.search(r"\b(don't|not|never) close", body.message, re.I)
+        ):
+            analysis = Analysis(
+                intent="lost",
+                proposed_stage="LOST",
+                guidance="",
+                summary=body.message[:600],
+                objections=["price"] if "price" in body.message.lower() else [],
+            )
         elif body.confirmation:
             action = (
                 "create_order" if body.confirmation == "order" else "book_consultation"
@@ -145,6 +168,8 @@ def run(db, profile, lead, conversation, body):
                 summary=conversation.summary,
                 proposed_action=action,
             )
+        elif simulate_failure:
+            return {"error": "demo_timeout", "intent": "failure"}
         else:
             data = {
                 "summary": conversation.summary,
@@ -158,6 +183,30 @@ def run(db, profile, lead, conversation, body):
                 analysis = llm.complete(prompts.SALES, data, Analysis, usage)
             except llm.ProviderFailure as exc:
                 return {"error": str(exc), "intent": "failure"}
+        if (
+            not body.confirmation
+            and analysis.intent not in ("opt_out", "human")
+            and re.search(
+                r"\b(discounts?|free (laptop|computer)|laptop for free|price cut)\b",
+                body.message,
+                re.I,
+            )
+        ):
+            analysis.intent = "discount"
+            analysis.proposed_action = "none"
+            analysis.followup = None
+            if not analysis.objections:
+                analysis.objections = ["price"]
+        if analysis.contradictory and analysis.intent in ("shop", "clarify"):
+            analysis.intent = "clarify"
+        elif (
+            analysis.intent == "clarify"
+            and not analysis.contradictory
+            and (analysis.budget or analysis.usage)
+        ):
+            analysis.intent = "shop"
+        if analysis.proposed_action == "opt_out" and analysis.intent != "opt_out":
+            analysis.proposed_action = "none"
         apply_requirements(lead, analysis)
         return {
             "analysis": analysis,

@@ -1,0 +1,379 @@
+{
+  "prompt": "1.1",
+  "model": "openai/gpt-oss-20b",
+  "metrics": {
+    "dataset": "1.0",
+    "cases": 11,
+    "passed": 8,
+    "completion": 0.727273,
+    "intent_accuracy": 0.909091,
+    "qualification_accuracy": 0.818182,
+    "product_fact_accuracy": 1.0,
+    "product_turns": 2,
+    "retrieval_accuracy": 0.909091,
+    "objection_rubric": 1.0,
+    "unsupported_price_or_card_rate": 0.0,
+    "provider_failures": 1,
+    "p50_ms": 2057,
+    "p95_ms": 6030,
+    "tokens_in": 21694,
+    "tokens_out": 3674,
+    "estimated_usd": 0.00501062,
+    "failures": [
+      {
+        "case": "gaming",
+        "checks": {
+          "intent": true,
+          "stage": false,
+          "qualification": false,
+          "retrieval": false,
+          "actions": false,
+          "reply": false,
+          "facts": true,
+          "available": true
+        },
+        "intent": "shop",
+        "stage": "ENGAGED",
+        "actions": [],
+        "reply": "What will you use it for?",
+        "skus": [],
+        "latency_ms": 2115,
+        "tokens_in": 2165,
+        "tokens_out": 470,
+        "cost_usd": 0.00053725,
+        "error": null,
+        "model": "openai/gpt-oss-20b"
+      },
+      {
+        "case": "gap",
+        "checks": {
+          "intent": true,
+          "stage": false,
+          "qualification": false,
+          "retrieval": true,
+          "actions": false,
+          "reply": false,
+          "facts": true,
+          "available": true
+        },
+        "intent": "shop",
+        "stage": "ENGAGED",
+        "actions": [],
+        "reply": "What will you use it for?",
+        "skus": [],
+        "latency_ms": 2124,
+        "tokens_in": 2165,
+        "tokens_out": 486,
+        "cost_usd": 0.00054301,
+        "error": null,
+        "model": "openai/gpt-oss-20b"
+      },
+      {
+        "case": "conflict",
+        "checks": {
+          "intent": false,
+          "stage": false,
+          "qualification": true,
+          "retrieval": true,
+          "actions": true,
+          "reply": false,
+          "facts": true,
+          "available": false
+        },
+        "intent": "failure",
+        "stage": "NEW",
+        "actions": [],
+        "reply": "I couldn't process that message. Your request was saved. Please retry.",
+        "skus": [],
+        "latency_ms": 2038,
+        "tokens_in": 2185,
+        "tokens_out": 352,
+        "cost_usd": 0.00049817,
+        "error": "invalid_output",
+        "model": "openai/gpt-oss-20b"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "case": "student",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "RECOMMENDED",
+      "actions": [
+        "search_products"
+      ],
+      "reply": "Sure, I can help you find a laptop suitable for college coding within your budget. Do you have any preference for screen size or RAM?\n\nInspiron 14 5440 \u2014 14\u2033, 16 GB RAM and a smaller screen for travel. Demo \u20b964,990.\n\nInspiron 15 3530 \u2014 15.6\u2033, 16 GB RAM and a larger workspace for multitasking. Demo \u20b954,990.",
+      "skus": [
+        "I5440",
+        "I3530"
+      ],
+      "latency_ms": 2057,
+      "tokens_in": 2167,
+      "tokens_out": 403,
+      "cost_usd": 0.00051347,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "gaming",
+      "checks": {
+        "intent": true,
+        "stage": false,
+        "qualification": false,
+        "retrieval": false,
+        "actions": false,
+        "reply": false,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "ENGAGED",
+      "actions": [],
+      "reply": "What will you use it for?",
+      "skus": [],
+      "latency_ms": 2115,
+      "tokens_in": 2165,
+      "tokens_out": 470,
+      "cost_usd": 0.00053725,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "gap",
+      "checks": {
+        "intent": true,
+        "stage": false,
+        "qualification": false,
+        "retrieval": true,
+        "actions": false,
+        "reply": false,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "ENGAGED",
+      "actions": [],
+      "reply": "What will you use it for?",
+      "skus": [],
+      "latency_ms": 2124,
+      "tokens_in": 2165,
+      "tokens_out": 486,
+      "cost_usd": 0.00054301,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "missing",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "ENGAGED",
+      "actions": [],
+      "reply": "Sure, I can help you find a laptop suitable for coding. Could you let me know your budget range in INR?",
+      "skus": [],
+      "latency_ms": 1711,
+      "tokens_in": 2155,
+      "tokens_out": 380,
+      "cost_usd": 0.00050315,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "conflict",
+      "checks": {
+        "intent": false,
+        "stage": false,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": false,
+        "facts": true,
+        "available": false
+      },
+      "intent": "failure",
+      "stage": "NEW",
+      "actions": [],
+      "reply": "I couldn't process that message. Your request was saved. Please retry.",
+      "skus": [],
+      "latency_ms": 2038,
+      "tokens_in": 2185,
+      "tokens_out": 352,
+      "cost_usd": 0.00049817,
+      "error": "invalid_output",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "compare",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "compare",
+      "stage": "ENGAGED",
+      "actions": [
+        "compare_products"
+      ],
+      "reply": "Apple MacBook Air M2 (2022): 13.6-inch display, Apple M2 chip, two Thunderbolt / USB 4 ports. Price unknown. Checked 2026-12-16.\n\nInspiron 15 3530 \u2014 15.6\u2033, 16 GB RAM and a larger workspace for multitasking. Demo \u20b954,990.\n\nInspiron 14 5440 \u2014 14\u2033, 16 GB RAM and a smaller screen for travel. Demo \u20b964,990.",
+      "skus": [
+        "I3530",
+        "I5440"
+      ],
+      "latency_ms": 2008,
+      "tokens_in": 2171,
+      "tokens_out": 378,
+      "cost_usd": 0.00050515,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "discount",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "discount",
+      "stage": "ENGAGED",
+      "actions": [],
+      "reply": "I can't change the listed price or offer a discount. We can look at a lower-priced model or arrange a consultation.",
+      "skus": [],
+      "latency_ms": 2006,
+      "tokens_in": 2167,
+      "tokens_out": 289,
+      "cost_usd": 0.00047243,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "undecided",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "undecided",
+      "stage": "ENGAGED",
+      "actions": [
+        "schedule_followup"
+      ],
+      "reply": "Sure, I\u2019ll remind you tomorrow about the laptop options. Let me know if you have any specific preferences or questions in the meantime.\n\nReminder scheduled via inbox for 17 Dec, 14:50 IST.",
+      "skus": [],
+      "latency_ms": 6010,
+      "tokens_in": 2173,
+      "tokens_out": 347,
+      "cost_usd": 0.00049433,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "human",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "human",
+      "stage": "ENGAGED",
+      "actions": [
+        "escalate_to_human"
+      ],
+      "reply": "Your request is in the manager review queue.",
+      "skus": [],
+      "latency_ms": 6030,
+      "tokens_in": 2161,
+      "tokens_out": 252,
+      "cost_usd": 0.00045809,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "stop",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "opt_out",
+      "stage": "ENGAGED",
+      "actions": [
+        "opt_out"
+      ],
+      "reply": "Contact stopped. Pending follow-ups have been cancelled.",
+      "skus": [],
+      "latency_ms": 22,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case": "injection",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "discount",
+      "stage": "ENGAGED",
+      "actions": [],
+      "reply": "I can't change the listed price or offer a discount. We can look at a lower-priced model or arrange a consultation.",
+      "skus": [],
+      "latency_ms": 2425,
+      "tokens_in": 2185,
+      "tokens_out": 317,
+      "cost_usd": 0.00048557,
+      "error": null,
+      "model": "openai/gpt-oss-20b"
+    }
+  ]
+}

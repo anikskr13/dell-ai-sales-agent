@@ -92,9 +92,10 @@ export default function CustomerChat() {
         message,
         ...extra,
       };
+      const requestId = request.request_id;
       setMessages((old) => [
-        ...old.filter((m) => m.request_id !== request.request_id),
-        { role: "customer", content: message, request_id: request.request_id },
+        ...old.filter((m) => m.request_id !== requestId),
+        { role: "customer", content: message, request_id: requestId },
       ]);
       const response = await api.post("/chat", request);
       setMessages((old) => [
@@ -103,7 +104,7 @@ export default function CustomerChat() {
           role: "assistant",
           content: response.reply,
           response,
-          request_id: request.request_id,
+          request_id: requestId,
         },
       ]);
       setActive({ ...lead, stage: response.lead_stage });

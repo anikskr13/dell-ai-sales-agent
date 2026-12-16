@@ -132,7 +132,7 @@ def execute(db, profile, lead, body, state):
     a = state["analysis"]
     actions = list(state["actions"])
     result = {}
-    if a.intent == "opt_out" or a.proposed_action == "opt_out":
+    if a.intent == "opt_out":
         result["final"] = opt_out(db, profile)
         actions.append("opt_out")
     elif lead.stage in sales.CLOSED:
