@@ -1,0 +1,53 @@
+[
+  {
+    "sku": "I3530",
+    "name": "Inspiron 15 3530",
+    "category": "everyday",
+    "price_inr": 54990,
+    "specs": {
+      "cpu": "Intel Core i5-1335U",
+      "ram_gb": 16,
+      "memory": "DDR4",
+      "ssd_gb": 512,
+      "screen_inches": 15.6,
+      "display": "FHD 120 Hz"
+    },
+    "source_url": "https://www.dell.com/en-in/shop/laptop-notebook-computers/inspiron-15-laptop/spd/inspiron-15-3530-laptop",
+    "stock_status": "available",
+    "verified_at": "2026-12-16"
+  },
+  {
+    "sku": "I5440",
+    "name": "Inspiron 14 5440",
+    "category": "portable",
+    "price_inr": 64990,
+    "specs": {
+      "cpu": "Intel Core i5 1335",
+      "ram_gb": 16,
+      "memory": "DDR5",
+      "ssd_gb": 512,
+      "screen_inches": 14
+    },
+    "source_url": "https://www.dell.com/en-uk/shop/laptops-2-in-1-pcs/inspiron-14-laptop/spd/inspiron-14-5440-laptop",
+    "stock_status": "available",
+    "verified_at": "2026-12-16"
+  },
+  {
+    "sku": "G5530",
+    "name": "G15 5530",
+    "category": "gaming",
+    "price_inr": 89990,
+    "specs": {
+      "cpu": "Intel Core i5-13450HX",
+      "ram_gb": 16,
+      "memory": "DDR5",
+      "ssd_gb": 512,
+      "screen_inches": 15.6,
+      "display": "FHD 165 Hz",
+      "gpu": "GeForce RTX 4050 6 GB"
+    },
+    "source_url": "https://www.dell.com/en-uk/shop/laptops-2-in-1-pcs/new-g15-gaming-laptop/spd/g-series-15-5530-laptop/cn22214",
+    "stock_status": "available",
+    "verified_at": "2026-12-16"
+  }
+]
