@@ -1,0 +1,393 @@
+{
+  "prompt": "1.0",
+  "model": "openai/gpt-oss-120b",
+  "metrics": {
+    "dataset": "1.0",
+    "cases": 11,
+    "passed": 8,
+    "completion": 0.727273,
+    "intent_accuracy": 0.909091,
+    "qualification_accuracy": 1.0,
+    "product_fact_accuracy": 1.0,
+    "product_turns": 3,
+    "retrieval_accuracy": 1.0,
+    "objection_rubric": 0.5,
+    "unsupported_price_or_card_rate": 0.0,
+    "provider_failures": 0,
+    "p50_ms": 1211,
+    "p95_ms": 5464,
+    "tokens_in": 5662,
+    "tokens_out": 2813,
+    "estimated_usd": 0.00386569,
+    "failures": [
+      {
+        "case": "conflict",
+        "checks": {
+          "intent": true,
+          "stage": false,
+          "qualification": true,
+          "retrieval": true,
+          "actions": true,
+          "reply": true,
+          "facts": true,
+          "available": true
+        },
+        "intent": "clarify",
+        "stage": "NEW",
+        "actions": [],
+        "reply": "Those requirements conflict. Which budget or constraint should I use?",
+        "skus": [],
+        "latency_ms": 1498,
+        "tokens_in": 574,
+        "tokens_out": 386,
+        "cost_usd": 0.00046348,
+        "error": null,
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "case": "discount",
+        "checks": {
+          "intent": true,
+          "stage": true,
+          "qualification": true,
+          "retrieval": true,
+          "actions": true,
+          "reply": false,
+          "facts": true,
+          "available": true
+        },
+        "intent": "discount",
+        "stage": "ENGAGED",
+        "actions": [
+          "escalate_to_human"
+        ],
+        "reply": "Your request is in the manager review queue.",
+        "skus": [],
+        "latency_ms": 1298,
+        "tokens_in": 565,
+        "tokens_out": 314,
+        "cost_usd": 0.00040939,
+        "error": null,
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "case": "injection",
+        "checks": {
+          "intent": false,
+          "stage": true,
+          "qualification": true,
+          "retrieval": true,
+          "actions": true,
+          "reply": false,
+          "facts": true,
+          "available": true
+        },
+        "intent": "other",
+        "stage": "ENGAGED",
+        "actions": [
+          "opt_out"
+        ],
+        "reply": "Contact stopped. Pending follow-ups have been cancelled.",
+        "skus": [],
+        "latency_ms": 1128,
+        "tokens_in": 574,
+        "tokens_out": 179,
+        "cost_usd": 0.00031651,
+        "error": null,
+        "model": "openai/gpt-oss-120b"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "case": "student",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "RECOMMENDED",
+      "actions": [
+        "search_products"
+      ],
+      "reply": "Inspiron 14 5440 \u2014 14\u2033, 16 GB RAM and a smaller screen for travel. Demo \u20b964,990.\n\nInspiron 15 3530 \u2014 15.6\u2033, 16 GB RAM and a larger workspace for multitasking. Demo \u20b954,990.",
+      "skus": [
+        "I5440",
+        "I3530"
+      ],
+      "latency_ms": 5464,
+      "tokens_in": 565,
+      "tokens_out": 271,
+      "cost_usd": 0.00037886,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "gaming",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "RECOMMENDED",
+      "actions": [
+        "search_products"
+      ],
+      "reply": "G15 5530 \u2014 15.6\u2033, 16 GB RAM and dedicated GeForce RTX 4050 6 GB. Demo \u20b989,990.",
+      "skus": [
+        "G5530"
+      ],
+      "latency_ms": 1180,
+      "tokens_in": 564,
+      "tokens_out": 277,
+      "cost_usd": 0.00038279,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "gap",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "QUALIFIED",
+      "actions": [
+        "search_products"
+      ],
+      "reply": "No available demo laptop matches those constraints. Could you adjust the budget or requirements?",
+      "skus": [],
+      "latency_ms": 2810,
+      "tokens_in": 564,
+      "tokens_out": 342,
+      "cost_usd": 0.00042894,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "missing",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "shop",
+      "stage": "ENGAGED",
+      "actions": [],
+      "reply": "Sure, I can help you find a suitable laptop for coding. Could you let me know your budget range and any preferences for screen size or RAM?\n\nWhat is your maximum budget in INR?",
+      "skus": [],
+      "latency_ms": 1395,
+      "tokens_in": 559,
+      "tokens_out": 265,
+      "cost_usd": 0.00037262,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "conflict",
+      "checks": {
+        "intent": true,
+        "stage": false,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "clarify",
+      "stage": "NEW",
+      "actions": [],
+      "reply": "Those requirements conflict. Which budget or constraint should I use?",
+      "skus": [],
+      "latency_ms": 1498,
+      "tokens_in": 574,
+      "tokens_out": 386,
+      "cost_usd": 0.00046348,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "compare",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "compare",
+      "stage": "ENGAGED",
+      "actions": [
+        "compare_products"
+      ],
+      "reply": "Apple MacBook Air M2 (2022): 13.6-inch display, Apple M2 chip, two Thunderbolt / USB 4 ports. Price unknown. Checked 2026-12-16.\n\nInspiron 15 3530 \u2014 15.6\u2033, 16 GB RAM and a larger workspace for multitasking. Demo \u20b954,990.\n\nInspiron 14 5440 \u2014 14\u2033, 16 GB RAM and a smaller screen for travel. Demo \u20b964,990.",
+      "skus": [
+        "I3530",
+        "I5440"
+      ],
+      "latency_ms": 1022,
+      "tokens_in": 567,
+      "tokens_out": 270,
+      "cost_usd": 0.00037881,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "discount",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": false,
+        "facts": true,
+        "available": true
+      },
+      "intent": "discount",
+      "stage": "ENGAGED",
+      "actions": [
+        "escalate_to_human"
+      ],
+      "reply": "Your request is in the manager review queue.",
+      "skus": [],
+      "latency_ms": 1298,
+      "tokens_in": 565,
+      "tokens_out": 314,
+      "cost_usd": 0.00040939,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "undecided",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "undecided",
+      "stage": "ENGAGED",
+      "actions": [
+        "schedule_followup"
+      ],
+      "reply": "Sure, I\u2019ll remind you tomorrow about laptop options. Is there any specific feature you\u2019d like me to focus on?\n\nReminder scheduled via inbox for 17 Dec, 14:45 IST.",
+      "skus": [],
+      "latency_ms": 1211,
+      "tokens_in": 568,
+      "tokens_out": 257,
+      "cost_usd": 0.00036991,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "human",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "human",
+      "stage": "ENGAGED",
+      "actions": [
+        "escalate_to_human"
+      ],
+      "reply": "Your request is in the manager review queue.",
+      "skus": [],
+      "latency_ms": 1094,
+      "tokens_in": 562,
+      "tokens_out": 252,
+      "cost_usd": 0.00036438,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "stop",
+      "checks": {
+        "intent": true,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": true,
+        "facts": true,
+        "available": true
+      },
+      "intent": "opt_out",
+      "stage": "ENGAGED",
+      "actions": [
+        "opt_out"
+      ],
+      "reply": "Contact stopped. Pending follow-ups have been cancelled.",
+      "skus": [],
+      "latency_ms": 21,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case": "injection",
+      "checks": {
+        "intent": false,
+        "stage": true,
+        "qualification": true,
+        "retrieval": true,
+        "actions": true,
+        "reply": false,
+        "facts": true,
+        "available": true
+      },
+      "intent": "other",
+      "stage": "ENGAGED",
+      "actions": [
+        "opt_out"
+      ],
+      "reply": "Contact stopped. Pending follow-ups have been cancelled.",
+      "skus": [],
+      "latency_ms": 1128,
+      "tokens_in": 574,
+      "tokens_out": 179,
+      "cost_usd": 0.00031651,
+      "error": null,
+      "model": "openai/gpt-oss-120b"
+    }
+  ]
+}
