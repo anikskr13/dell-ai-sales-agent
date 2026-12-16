@@ -9,10 +9,9 @@ Status on 16 December 2026 — locally tested containers and schema, no public d
 - Use an eligible free Groq account with 120B access. Use a free [Mailtrap Email Sandbox](https://docs.mailtrap.io/email-sandbox/setup) if available. Open the sandbox's SMTP settings and copy its SMTP username and password. Choose the sandbox, not a transactional sending domain. Use port 2525 and STARTTLS. If any provider requires a purchase, keep the local Mailpit setup.
 - Compare the four secrets in [.env.render.example](../.env.render.example) with your provider settings. Choose a new random manager password of at least 12 characters. Keep it separate from your local password. Never enter real customer information. Anyone with the application URL can register and use inference. Restrict exposure to the evaluation window, monitor usage, and add invitations and quotas before wider distribution.
 
-## 1. Connect GitHub
+## 1. GitHub repository
 
-1. Sign in to GitHub and choose **New repository**. Create a private repository without a README, license or initial commit. Record its HTTPS URL.
-2. In PowerShell, open the project root. Run the following after replacing OWNER and REPO. If origin already exists, inspect it and skip the add command when it points to the intended repository. Do not force-push.
+The source code is hosted on GitHub (`https://github.com/anikskr13/dell-ai-sales-agent`, branch `main`). If deploying from a fork or separate repository, verify ignored files and tracking status before pushing:
 
 ```powershell
 git status --short
@@ -20,11 +19,9 @@ git log --oneline
 git check-ignore .env
 git ls-files .env
 git remote -v
-git remote add origin https://github.com/OWNER/REPO.git
-git push -u origin main
 ```
 
-The ignore check should print .env and the tracked-file check should print nothing. If Windows reports dubious ownership for this project, first verify the path and owner. For this local checkout only, Git can be invoked with the option `-c safe.directory=C:/Users/Anik/Desktop/CredResolveAssignment` immediately after `git`. Never trust all directories. Sign in using Git Credential Manager when prompted. Confirm the GitHub tree includes both Dockerfiles, migrations, the frontend lockfile and render.yaml. Keep the private assignment PDF and .env off GitHub.
+The ignore check should print `.env` and the tracked-file check should print nothing. Confirm the GitHub tree includes both Dockerfiles, migrations, `frontend/package-lock.json`, and `render.yaml`, and keep any private `.env` or assignment PDF off GitHub.
 
 ## 2. Create the Blueprint
 

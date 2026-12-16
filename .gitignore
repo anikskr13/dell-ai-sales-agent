@@ -17,3 +17,10 @@ dist/
 *.log
 .coverage
 .ruff_cache/
+.mypy_cache/
+*.egg-info/
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
