@@ -1,3 +1,7 @@
+from sqlalchemy import select
+from ..services import sales
+from ..database import now
+from ..models import Product, Order, Appointment, Escalation
 from . import retrieval
 from ..schemas import ProductCard
 
@@ -54,15 +58,96 @@ def retrieve(db, lead, analysis, question):
     }
 
 
-def execute(db, profile, lead, body, state):
-    if state["intent"] == "opt_out":
-        from ..services.sales import preferences
+def opt_out(db, profile):
+    sales.preferences(db, profile, False, profile.preferred_channel)
+    return "Contact stopped. Pending follow-ups have been cancelled."
 
-        preferences(db, profile, False, profile.preferred_channel)
-        return {
-            "actions": ["opt_out"],
-            "tool_result": {
-                "final": "Contact stopped. Pending follow-ups have been cancelled."
-            },
-        }
-    return {"tool_result": {}}
+
+def escalate_to_human(db, lead, reason):
+    existing = db.scalar(
+        select(Escalation).where(
+            Escalation.lead_id == lead.id, Escalation.status == "open"
+        )
+    )
+    if not existing:
+        db.add(Escalation(lead_id=lead.id, reason=reason))
+    sales.cancel(db, lead.customer_id, lead.id)
+    return "Your request is in the manager review queue."
+
+
+def convert(db, lead):
+    lead.stage = "CONVERTED"
+    sales.cancel(db, lead.customer_id, lead.id)
+
+
+def create_order(db, lead, body):
+    product = db.scalar(
+        select(Product).where(Product.id == body.product_id).with_for_update()
+    )
+    if (
+        not product
+        or product.stock_status != "available"
+        or product.price_inr != body.price_inr
+    ):
+        return (
+            False,
+            "Please refresh the product and confirm its current demo price and availability.",
+        )
+    key = f"order-{lead.id}-{body.request_id}"
+    db.add(
+        Order(
+            lead_id=lead.id,
+            product_id=product.id,
+            amount=product.price_inr,
+            idempotency_key=key,
+        )
+    )
+    convert(db, lead)
+    return (
+        True,
+        f"Simulated order confirmed for {product.name} at ₹{product.price_inr:,.2f}. No payment was taken.",
+    )
+
+
+def book_consultation(db, lead, body):
+    if not body.scheduled_at or body.scheduled_at <= now():
+        return False, "Please choose a future appointment time."
+    key = f"appointment-{lead.id}-{body.request_id}"
+    db.add(
+        Appointment(
+            lead_id=lead.id, scheduled_at=body.scheduled_at, idempotency_key=key
+        )
+    )
+    convert(db, lead)
+    return True, f"Simulated consultation booked for {body.scheduled_at.isoformat()}."
+
+
+def execute(db, profile, lead, body, state):
+    a = state["analysis"]
+    actions = list(state["actions"])
+    result = {}
+    if a.intent == "opt_out" or a.proposed_action == "opt_out":
+        result["final"] = opt_out(db, profile)
+        actions.append("opt_out")
+    elif lead.stage in sales.CLOSED:
+        result["final"] = (
+            "This enquiry is closed. Start a new one to explore another laptop."
+        )
+    elif a.intent == "human" or a.proposed_action == "escalate_to_human":
+        result["final"] = escalate_to_human(db, lead, body.message)
+        actions.append("escalate_to_human")
+    elif body.confirmation:
+        allowed = {"order": create_order, "consultation": book_consultation}
+        tool = allowed[body.confirmation]
+        success, result["final"] = tool(db, lead, body)
+        if success:
+            actions.append(tool.__name__)
+    elif a.intent == "lost" and a.proposed_stage == "LOST" and not a.contradictory:
+        lead.stage = "LOST"
+        lead.lost_reason = ", ".join(a.objections) or body.message
+        sales.cancel(db, profile.id, lead.id)
+        actions.append("close_lead")
+        result["final"] = (
+            "This enquiry is closed. You can start another whenever you like."
+        )
+    return {"actions": actions, "tool_result": result}

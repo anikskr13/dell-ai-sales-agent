@@ -89,3 +89,57 @@ def test_malformed_retries_once(monkeypatch):
     with pytest.raises(llm.ProviderFailure, match="invalid_output"):
         llm.complete("", {}, Analysis, usage)
     assert usage["tokens_in"] == 18 and client.chat.completions.create.call_count == 2
+
+
+def test_comparison_discount_contradiction(send):
+    compared = send("compare MacBook Air M2", analysis("compare"))
+    assert "13.6-inch" in compared["reply"] and compared["sources"]
+    assert "verified figures" in send("HP?", analysis("compare"))["reply"]
+    discount = send("50% off", analysis("discount", proposed_action="create_order"))
+    assert "can't change" in discount["reply"] and not discount["actions"]
+    assert (
+        "conflict"
+        in send("must be both", analysis("clarify", contradictory=True))["reply"]
+    )
+
+
+def test_concurrent_order_and_price_change(send, db, client, headers):
+    from concurrent.futures import ThreadPoolExecutor
+    from app.models import Order, Product
+
+    item = send("coding 70k", analysis(usage="coding", budget=70000))["products"][0]
+    body = dict(
+        confirmation="order", product_id=item["id"], price_inr=item["price_inr"]
+    )
+    product = db.get(Product, item["id"])
+    product.price_inr += 100
+    db.commit()
+    assert not send("old price", **body)["actions"]
+    updated = send("refresh", analysis())["products"]
+    assert any(
+        p["id"] == item["id"] and float(p["price_inr"]) == product.price_inr
+        for p in updated
+    )
+    body["price_inr"] = str(product.price_inr)
+    with ThreadPoolExecutor(2) as pool:
+        answers = list(pool.map(lambda key: send(key, **body), ["one", "two"]))
+    assert sum("create_order" in a["actions"] for a in answers) == 1
+    assert len(list(db.scalars(select(Order)))) == 1
+
+
+def test_human_and_booking(send, db):
+    from app.database import now
+    from datetime import timedelta
+    from app.models import Appointment, Escalation
+
+    assert "escalate_to_human" in send("human please", analysis("human"))["actions"]
+    assert db.scalar(select(Escalation)).status == "open"
+    assert not send(
+        "past", confirmation="consultation", scheduled_at=now().isoformat()
+    )["actions"]
+    result = send(
+        "confirm",
+        confirmation="consultation",
+        scheduled_at=(now() + timedelta(days=2)).isoformat(),
+    )
+    assert result["lead_stage"] == "CONVERTED" and db.scalar(select(Appointment))
