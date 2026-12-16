@@ -108,6 +108,19 @@ def compose(state, lead):
             if not lead.budget
             else "What will you use it for?"
         )
+    if analysis.intent == "undecided" and not parts:
+        if lead.usage == "gaming":
+            parts.append(
+                "Before deciding, check the graphics requirements of the games you play against each laptop's GPU."
+            )
+        elif lead.usage in ("student", "coding", "business"):
+            parts.append(
+                "For daily work, weigh a larger screen for multitasking against a smaller laptop for travel."
+            )
+        else:
+            parts.append(
+                "Start with the task you do most often and a spending limit. Which matters more to you, portability or screen space?"
+            )
     if result.get("note"):
         parts.append(result["note"])
     return (

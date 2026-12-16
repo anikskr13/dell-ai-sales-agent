@@ -367,6 +367,7 @@ def test_no_outreach_promise_without_consent(send):
     a.guidance = "I'll remind you tomorrow."
     result = send("maybe later", a)
     assert "I'll remind" not in result["reply"] and "Preferences" in result["reply"]
+    assert "portability" in result["reply"]
     assert not result["actions"]
 
 
