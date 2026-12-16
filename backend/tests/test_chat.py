@@ -143,3 +143,71 @@ def test_human_and_booking(send, db):
         scheduled_at=(now() + timedelta(days=2)).isoformat(),
     )
     assert result["lead_stage"] == "CONVERTED" and db.scalar(select(Appointment))
+
+
+from app.services import followups
+from app.models import Followup
+from datetime import datetime, UTC, timedelta
+
+
+@pytest.fixture
+def reminder(send, client, headers, db, monkeypatch):
+    clock = datetime(2026, 12, 16, 6, tzinfo=UTC)
+    monkeypatch.setattr(followups, "now", lambda: clock)
+    a = analysis(
+        "undecided",
+        usage="coding",
+        budget=70000,
+        followup=dict(
+            hours=2, channel="email", context="coding", reason="considering options"
+        ),
+    )
+    assert "schedule_followup" not in send("not sure", a)["actions"]
+    prefs = "/api/customers/me/preferences"
+    client.patch(
+        prefs, headers=headers, json={"preferred_channel": "inbox", "consent": True}
+    )
+    assert "schedule_followup" in send("remind me", a)["actions"]
+    job = db.scalar(select(Followup))
+    assert job.channel == "inbox" and job.due_at == clock + timedelta(hours=2)
+    job.due_at = clock
+    db.commit()
+    return job
+
+
+def test_restart_and_inbox(reminder, db, client, headers):
+    assert followups.claim() == [reminder.id]
+    assert not followups.claim()
+    reminder.lease_until = followups.now() - timedelta(hours=1)
+    db.commit()
+    assert followups.claim() == [reminder.id]
+    followups.deliver(reminder.id)
+    followups.deliver(reminder.id)
+    inbox = client.get("/api/customers/me/inbox", headers=headers).json()
+    assert len(inbox) == 1 and "coding" in inbox[0]["content"]
+    assert followups.business_time(datetime(2026, 12, 16, 18, tzinfo=UTC)).hour == 3
+
+
+def test_stop_in_flight(send, reminder, db, client, headers):
+    followups.claim()
+    assert send("no further communication")["actions"] == ["opt_out"]
+    followups.deliver(reminder.id)
+    db.refresh(reminder)
+    assert reminder.status == "cancelled" and reminder.attempts == 0
+    assert not client.get("/api/customers/me", headers=headers).json()["consent"]
+
+
+def test_delivery_retry_limit(reminder, db, client, headers, monkeypatch):
+    client.patch(
+        "/api/customers/me/preferences",
+        headers=headers,
+        json={"preferred_channel": "email", "consent": True},
+    )
+    monkeypatch.setattr(followups.email, "send_mail", Mock(side_effect=OSError))
+    for attempt in range(3):
+        reminder.due_at = followups.now() - timedelta(seconds=1)
+        db.commit()
+        followups.claim()
+        followups.deliver(reminder.id)
+        db.refresh(reminder)
+    assert reminder.status == "failed" and reminder.attempts == 3

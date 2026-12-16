@@ -122,6 +122,12 @@ def book_consultation(db, lead, body):
     return True, f"Simulated consultation booked for {body.scheduled_at.isoformat()}."
 
 
+def schedule_followup(db, profile, lead, body, suggestion):
+    from ..services.followups import schedule
+
+    return schedule(db, profile, lead, suggestion, body.request_id)
+
+
 def execute(db, profile, lead, body, state):
     a = state["analysis"]
     actions = list(state["actions"])
@@ -149,5 +155,22 @@ def execute(db, profile, lead, body, state):
         actions.append("close_lead")
         result["final"] = (
             "This enquiry is closed. You can start another whenever you like."
+        )
+    elif (
+        not a.contradictory
+        and a.followup
+        and (
+            a.intent in ("followup", "undecided")
+            or a.proposed_action == "schedule_followup"
+        )
+    ):
+        scheduled, result["note"] = schedule_followup(
+            db, profile, lead, body, a.followup
+        )
+        if scheduled:
+            actions.append("schedule_followup")
+    elif a.intent in ("followup", "undecided") and not profile.consent:
+        result["note"] = (
+            "Would you like a reminder? Enable follow-ups in Preferences and ask me to remind you."
         )
     return {"actions": actions, "tool_result": result}

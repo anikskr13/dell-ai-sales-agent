@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from sqlalchemy import select, or_
 from ..config import settings
 from ..models import KnowledgeChunk, Product
@@ -8,7 +9,10 @@ from ..models import KnowledgeChunk, Product
 def encoder():
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(settings.embedding_model, device="cpu")
+    model = settings.embedding_model
+    if model == "BAAI/bge-small-en-v1.5" and Path("/opt/bge").is_dir():
+        model = "/opt/bge"
+    return SentenceTransformer(model, device="cpu")
 
 
 def embed(text):
