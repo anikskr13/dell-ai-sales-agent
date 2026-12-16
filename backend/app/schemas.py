@@ -109,3 +109,83 @@ class InboxItem(BaseModel):
     id: int
     content: str
     sent_at: datetime
+
+
+class QueueItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    lead_id: int
+    status: str
+    reason: str
+    created_at: datetime
+
+
+class JobView(QueueItem):
+    due_at: datetime
+    channel: str
+    attempts: int
+    context: str
+    sent_at: datetime | None
+
+
+class DailyReport(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    report_date: date
+    body: str
+    metrics: dict
+    insights: dict
+    delivery_status: str
+    attempts: int
+
+
+class RunView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    model: str
+    prompt_version: str
+    metrics: dict
+    created_at: datetime
+
+
+class Timeline(BaseModel):
+    lead: LeadView
+    summary: str
+    messages: list[HistoryItem]
+    orders: list[dict]
+    appointments: list[dict]
+    followups: list[JobView]
+    escalations: list[QueueItem]
+    interactions: list[dict]
+
+
+class Metrics(BaseModel):
+    start: str
+    end: str
+    timezone: str
+    total: int
+    funnel: dict
+    qualified: int
+    converted: int
+    orders: int
+    consultations: int
+    qualified_rate: float | None
+    conversion_rate: float | None
+    followups: int
+    sent: int
+    completion_rate: float | None
+    followup_status: dict
+    recommendations: list[str]
+    demand: dict
+    objections: dict
+    intents: dict
+    lost_reasons: dict
+    interactions: int
+    p50_ms: int | None
+    p95_ms: int | None
+    error_rate: float | None
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float | None
+    cost_per_interaction: float | None
+    cost_per_conversion: float | None

@@ -211,3 +211,49 @@ def test_delivery_retry_limit(reminder, db, client, headers, monkeypatch):
         followups.deliver(reminder.id)
         db.refresh(reminder)
     assert reminder.status == "failed" and reminder.attempts == 3
+
+
+def test_report_and_dashboard(send, client, headers, manager, db, monkeypatch):
+    from app.services import reports
+    from app.models import Report
+
+    assert client.get("/api/admin/metrics", headers=headers).status_code == 403
+    stats = client.get("/api/admin/metrics", headers=manager).json()
+    assert stats["conversion_rate"] == 0 and stats["p95_ms"] is None
+    send("under 70000", analysis(usage="coding", budget=70000))
+    send(
+        "book",
+        confirmation="consultation",
+        scheduled_at=(datetime.now(UTC) + timedelta(days=2)).isoformat(),
+    )
+    stats = client.get("/api/admin/metrics", headers=manager).json()
+    assert stats["consultations"] == stats["qualified"] == stats["total"] == 1
+    assert stats["conversion_rate"] == 1 and stats["orders"] == 0
+    assert stats["demand"] == {"I3530": 1, "I5440": 1}
+    lead = client.get("/api/admin/leads?stage=CONVERTED", headers=manager).json()[0]
+    assert client.get(f"/api/admin/leads/{lead['id']}", headers=manager).json()[
+        "appointments"
+    ]
+    monkeypatch.setattr(
+        llm, "complete", Mock(side_effect=llm.ProviderFailure("timeout"))
+    )
+    mailbox = Mock()
+    monkeypatch.setattr(reports.email, "send_mail", mailbox)
+    day = reports.now().astimezone(reports.ZONE).date()
+    rid = reports.generate(day)
+    reports.deliver_pending()
+    assert reports.generate(day) == rid
+    reports.deliver_pending()
+    mailbox.assert_called_once()
+    report = db.get(Report, rid)
+    assert report.delivery_status == "sent" and "Insight unavailable" in report.body
+    assert (
+        client.get("/api/admin/reports", headers=manager).json()[0]["metrics"]["total"]
+        == 1
+    )
+    assert (
+        client.get("/api/admin/metrics?end=2000-01-01", headers=manager).json()[
+            "conversion_rate"
+        ]
+        is None
+    )

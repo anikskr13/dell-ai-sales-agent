@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from .config import settings
 from .database import get_db
-from .routes import auth, products, customers, chat
+from .routes import auth, products, customers, chat, admin
 
 app = FastAPI(title="Dell laptop sales demo")
 app.add_middleware(
@@ -30,5 +30,5 @@ def health(db=Depends(get_db)) -> dict:
     return {"status": "ready", "model": settings.llm_model, "demo": settings.demo_mode}
 
 
-for route in (auth, products, customers, chat):
+for route in (auth, products, customers, chat, admin):
     app.include_router(route.router, prefix="/api")

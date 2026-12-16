@@ -1,13 +1,20 @@
 from celery import Celery
 from .config import settings
-from .services import followups
+from .services import followups, reports
+from .database import now
+from datetime import timedelta
+from celery.schedules import crontab
 
 app = Celery("sales", broker=settings.redis_url)
 app.conf.update(
     timezone=settings.timezone,
     task_ignore_result=True,
     broker_connection_retry_on_startup=True,
-    beat_schedule={"due-reminders": {"task": "sales.dispatch", "schedule": 15.0}},
+    beat_schedule={
+        "due-reminders": {"task": "sales.dispatch", "schedule": 15.0},
+        "daily-report": {"task": "sales.daily", "schedule": crontab(hour=8, minute=0)},
+        "retry-reports": {"task": "sales.reports", "schedule": 60.0},
+    },
 )
 
 
@@ -20,3 +27,14 @@ def dispatch():
 @app.task(name="sales.deliver", acks_late=True)
 def deliver(job_id):
     followups.deliver(job_id)
+
+
+@app.task(name="sales.daily")
+def daily():
+    reports.generate(now().astimezone(reports.ZONE).date() - timedelta(days=1))
+    reports.deliver_pending()
+
+
+@app.task(name="sales.reports")
+def retry_reports():
+    reports.deliver_pending()
