@@ -1,0 +1,30 @@
+<svg viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="metal" x2=".7" y2="1"><stop stop-color="#ecf8ff"/><stop offset=".38" stop-color="#899ebc"/><stop offset="1" stop-color="#d5e8fa"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#6c82a1"/><stop offset=".15" stop-color="#dbedff"/><stop offset=".8" stop-color="#a7bcd1"/><stop offset="1" stop-color="#4a5e79"/></linearGradient>
+<linearGradient id="bg" x2="1" y2=".85"><stop stop-color="#071f5f"/><stop offset=".55" stop-color="#1753e4"/><stop offset="1" stop-color="#77defe"/></linearGradient>
+<linearGradient id="silk" x2=".25" y2="1"><stop stop-color="#abffff"/><stop offset=".38" stop-color="#28b9ff"/><stop offset="1" stop-color="#142da0"/></linearGradient>
+<linearGradient id="glass" x2=".9" y2=".45"><stop stop-color="#eaedff"/><stop offset=".45" stop-color="#7072ff"/><stop offset="1" stop-color="#1236c7"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+<clipPath id="screen"><rect width="510" height="302" rx="6"/></clipPath>
+<pattern id="keys" width="32" height="27" patternUnits="userSpaceOnUse"><rect x="1" y="1" rx="4" width="29" height="24" fill="#152440"/><path d="M5 7h5" stroke="#b3cadb" stroke-width="1.4"/></pattern>
+</defs>
+<ellipse cx="405" cy="420" rx="349" ry="24" fill="#001845" opacity=".7" filter="url(#blur)"/>
+<g transform="translate(132 54) rotate(-5 260 180) skewX(4)">
+<rect x="-13" y="-14" rx="17" width="536" height="338" fill="url(#metal)"/>
+<rect x="-10" y="-11" rx="14" width="530" height="333" fill="#101b31"/>
+<circle cx="255" cy="-5" r="2" fill="#607092"/>
+<g clip-path="url(#screen)">
+<rect width="510" height="302" fill="url(#bg)"/>
+<path d="M-80 227C113 -82 251 501 399 70S666 85 600 383L-80 396" fill="url(#glass)"/>
+<path d="M-13 322C110 51 162 436 325 107S498 98 562 189V350Z" fill="url(#silk)"/>
+<path d="M-15 343Q166 278 249 143C431 -143 357 312 554 88V346" fill="url(#bg)"/>
+<path d="M-15 355C275 272 192 59 376 192Q471 262 540 90V360" fill="url(#silk)"/>
+<path d="M71 337C346 67 319 445 555 118L562 346" fill="url(#glass)"/>
+</g>
+<path d="M-13 314H523L620 384H-109Z" fill="url(#metal)"/>
+<g transform="translate(22 318) scale(1 .27) skewX(-14)"><rect width="480" height="136" rx="8" fill="url(#keys)"/></g>
+<path d="M175 358H336L352 379H160Z" fill="#a4bcd6" stroke="#94a9c4"/>
+<path d="M-109 384H620Q614 397 589 397H-80Q-104 398 -109 384" fill="url(#edge)"/>
+<path d="M185 384H327L316 390H196Z" fill="#7288a6"/>
+</g></svg>
