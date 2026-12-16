@@ -1,0 +1,79 @@
+x-backend: &backend
+  image: dell-sales-api:local
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://sales:${POSTGRES_PASSWORD}@db:5432/sales
+    REDIS_URL: redis://redis:6379/0
+    SMTP_HOST: mailpit
+    SMTP_PORT: 1025
+    SMTP_TLS: "false"
+    SMTP_USERNAME: ""
+    SMTP_PASSWORD: ""
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: sales
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: sales
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["sales_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sales -d sales"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports: ["127.0.0.1:56379:6379"]
+    volumes: ["queue_data:/data"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.27
+    environment:
+      MP_DATABASE: /data/mail.db
+    volumes: ["mail_data:/data"]
+    ports: ["127.0.0.1:8025:8025","127.0.0.1:1025:1025"]
+    healthcheck:
+      test: ["CMD","/mailpit","readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    <<: *backend
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  worker:
+    <<: *backend
+    command: celery -A app.tasks worker -l INFO -c 2
+    depends_on:
+      api: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      mailpit: {condition: service_healthy}
+  beat:
+    <<: *backend
+    command: celery -A app.tasks beat -l INFO
+    depends_on:
+      api: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  sales_data:
+  queue_data:
+  mail_data:
