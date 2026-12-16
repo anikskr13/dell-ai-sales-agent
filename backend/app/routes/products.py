@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Depends, Query
+
 from ..agent.retrieval import catalog
 from ..database import get_db
 from ..schemas import ProductCard
@@ -21,8 +22,9 @@ def products(
 @router.get("/policy")
 def policy() -> dict:
     from sqlalchemy import select
-    from ..models import KnowledgeChunk
+
     from ..database import Session
+    from ..models import KnowledgeChunk
 
     with Session() as db:
         return {

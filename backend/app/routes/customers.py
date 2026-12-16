@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
-from .auth import customer
+
 from ..database import get_db
-from ..models import Lead, Conversation, Message, Followup
-from ..schemas import LeadView, Profile, Preferences, HistoryItem, InboxItem
+from ..models import Conversation, Followup, Lead, Message
+from ..schemas import HistoryItem, InboxItem, LeadView, Preferences, Profile
 from ..services import sales
+from .auth import customer
 
 router = APIRouter()
 

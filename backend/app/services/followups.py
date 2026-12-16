@@ -1,10 +1,12 @@
 from datetime import UTC, timedelta
 from zoneinfo import ZoneInfo
-from sqlalchemy import select, or_
+
+from sqlalchemy import or_, select
+
 from ..config import settings
-from ..database import now, Session
-from ..models import Customer, Lead, Followup, Escalation, Conversation
-from . import sales, email
+from ..database import Session, now
+from ..models import Conversation, Escalation, Followup, Lead
+from . import email, sales
 
 
 def business_time(instant):

@@ -1,4 +1,6 @@
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    JSON,
     Boolean,
     CheckConstraint,
     Column,
@@ -7,13 +9,12 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
-    JSON,
     Numeric,
     String,
     Text,
     UniqueConstraint,
 )
-from pgvector.sqlalchemy import Vector
+
 from .database import Base, now
 
 

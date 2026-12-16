@@ -1,6 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
-from sqlalchemy import select, or_
+
+from sqlalchemy import or_, select
+
 from ..config import settings
 from ..models import KnowledgeChunk, Product
 
@@ -16,6 +18,10 @@ def encoder():
 
 
 def embed(text):
+    if settings.embedding_model == "Xenova/bge-small-en-v1.5":
+        from .onnx_bge import encode
+
+        return encode(text)
     return (
         encoder()
         .encode(text, normalize_embeddings=True, show_progress_bar=False)

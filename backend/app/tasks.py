@@ -1,9 +1,11 @@
-from celery import Celery
-from .config import settings
-from .services import followups, reports
-from .database import now
 from datetime import timedelta
+
+from celery import Celery
 from celery.schedules import crontab
+
+from .config import settings
+from .database import now
+from .services import followups, reports
 
 app = Celery("sales", broker=settings.redis_url)
 app.conf.update(
@@ -37,4 +39,8 @@ def daily():
 
 @app.task(name="sales.reports")
 def retry_reports():
+    # A sleeping free web service may miss the 08:00 tick.
+    local = now().astimezone(reports.ZONE)
+    if local.hour >= 8:
+        reports.generate(local.date() - timedelta(days=1))
     reports.deliver_pending()

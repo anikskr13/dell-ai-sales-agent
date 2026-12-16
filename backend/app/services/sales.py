@@ -1,8 +1,9 @@
-from sqlalchemy import select
 from fastapi import HTTPException
-from ..models import Customer, Lead, Conversation, Followup
-from ..schemas import LeadView
+from sqlalchemy import select
+
 from ..database import now
+from ..models import Conversation, Customer, Followup, Lead
+from ..schemas import LeadView
 
 CLOSED = {"CONVERTED", "LOST"}
 

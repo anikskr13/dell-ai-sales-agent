@@ -1,0 +1,29 @@
+[
+  {
+    "question": "I want a small portable 14 inch laptop",
+    "budget": 70000,
+    "expected": "I5440",
+    "price_first": "I3530",
+    "semantic": "I5440",
+    "sql_ms": 21.65,
+    "hybrid_ms": 51.3
+  },
+  {
+    "question": "I prefer a 15.6 inch FHD 120 Hz display",
+    "budget": 70000,
+    "expected": "I3530",
+    "price_first": "I3530",
+    "semantic": "I3530",
+    "sql_ms": 0.85,
+    "hybrid_ms": 29.18
+  },
+  {
+    "question": "Which laptop has an RTX 4050 for gaming?",
+    "budget": 100000,
+    "expected": "G5530",
+    "price_first": "I3530",
+    "semantic": "G5530",
+    "sql_ms": 1.12,
+    "hybrid_ms": 28.62
+  }
+]

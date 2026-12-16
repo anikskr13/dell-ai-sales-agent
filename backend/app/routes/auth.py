@@ -1,4 +1,5 @@
 from datetime import timedelta
+
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+
 from ..config import settings
 from ..database import get_db, now
 from ..models import Customer, User

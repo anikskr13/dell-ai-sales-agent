@@ -1,6 +1,7 @@
 from alembic import context
-from app.database import engine, Base
+
 from app import models  # noqa: F401
+from app.database import Base, engine
 
 with engine.begin() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)

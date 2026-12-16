@@ -1,13 +1,15 @@
 import hashlib
-from fastapi import APIRouter, Depends, HTTPException, Header
-from ..config import settings
+
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
-from .auth import customer
-from ..database import get_db
+
 from ..agent.graph import run
-from ..services.sales import lock_customer, owned
+from ..config import settings
+from ..database import get_db
 from ..models import Message
 from ..schemas import ChatInput, ChatReply
+from ..services.sales import lock_customer, owned
+from .auth import customer
 
 router = APIRouter()
 

@@ -1,8 +1,10 @@
 import json
+
 from sqlalchemy import select
-from app.seed import CATALOG, seed
+
 from app.agent import retrieval
 from app.models import KnowledgeChunk
+from app.seed import CATALOG, seed
 
 
 def test_auth(client, headers, manager):

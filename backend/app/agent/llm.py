@@ -1,14 +1,16 @@
 import json
 import time
 from decimal import Decimal
+
 from groq import (
-    Groq,
     APIConnectionError,
     APIStatusError,
-    RateLimitError,
     APITimeoutError,
+    Groq,
+    RateLimitError,
 )
 from pydantic import ValidationError
+
 from ..config import settings
 
 RATES = {

@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from email_validator import validate_email, EmailNotValidError
+
+from email_validator import EmailNotValidError, validate_email
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 
 class Credentials(BaseModel):
@@ -41,10 +42,6 @@ class ProductCard(BaseModel):
     source_url: str
     verified_at: date
     price_type: str = "Illustrative demo price"
-
-
-from datetime import datetime
-from pydantic import AwareDatetime
 
 
 class LeadView(BaseModel):

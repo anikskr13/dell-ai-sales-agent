@@ -1,9 +1,10 @@
 from sqlalchemy import select
-from ..services import sales
+
 from ..database import now
-from ..models import Product, Order, Appointment, Escalation
-from . import retrieval
+from ..models import Appointment, Escalation, Order, Product
 from ..schemas import ProductCard
+from ..services import sales
+from . import retrieval
 
 
 def search_products(db, lead, sku=None):

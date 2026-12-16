@@ -1,9 +1,6 @@
 x-backend: &backend
   image: dell-sales-api:demo
-  build:
-    context: ./backend
-    args:
-      RUNTIME: ${RUNTIME:-dependencies}
+  build: ./backend
   env_file: .env
   environment:
     DATABASE_URL: postgresql+psycopg://sales:${POSTGRES_PASSWORD}@db:5432/sales
@@ -74,6 +71,11 @@ services:
   frontend:
     build: ./frontend
     ports: ["127.0.0.1:8080:80"]
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1/api/health"]
+      interval: 8s
+      timeout: 4s
+      retries: 12
     depends_on:
       api: {condition: service_healthy}
 volumes:

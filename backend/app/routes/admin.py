@@ -1,31 +1,33 @@
 from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
-from .auth import admin
+
 from ..config import settings
 from ..database import get_db, now
 from ..models import (
-    Lead,
+    Appointment,
     Conversation,
+    Escalation,
+    EvaluationRun,
+    Followup,
+    InteractionLog,
+    Lead,
     Message,
     Order,
-    Appointment,
-    Followup,
-    Escalation,
-    InteractionLog,
-    EvaluationRun,
     Report,
 )
-from ..services import sales, reports
 from ..schemas import (
-    LeadView,
-    Timeline,
-    QueueItem,
-    JobView,
     DailyReport,
-    RunView,
+    JobView,
+    LeadView,
     Metrics,
+    QueueItem,
+    RunView,
+    Timeline,
 )
+from ..services import reports, sales
+from .auth import admin
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(admin)])
 

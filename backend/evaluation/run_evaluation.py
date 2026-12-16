@@ -1,25 +1,27 @@
 """Run from backend. Roll back simulated conversations, retain only evaluation results."""
 
 import argparse
-import time
 import json
 import re
-from pathlib import Path
+import time
 from decimal import Decimal
+from pathlib import Path
 from uuid import uuid4
+
 from sqlalchemy import select
+
 from app.agent import prompts
 from app.agent.graph import run
 from app.config import settings
 from app.database import Session
 from app.models import (
-    User,
-    Customer,
     Conversation,
+    Customer,
+    EvaluationRun,
+    InteractionLog,
     Lead,
     Product,
-    InteractionLog,
-    EvaluationRun,
+    User,
 )
 from app.schemas import ChatInput
 from app.services.reports import percentile, ratio
@@ -167,7 +169,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", default=[settings.llm_model])
     parser.add_argument("--out", type=Path, default=Path("evaluation/results"))
-    parser.add_argument("--pause", type=float, default=7)
+    parser.add_argument("--pause", type=float, default=14)
     args = parser.parse_args()
     for model in args.models:
         benchmark(model, args.out, args.pause)

@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: atlas-laptop-advisor
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: atlas-sales
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: atlas-queue
+          type: keyvalue
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: ADMIN_EMAIL
+        value: manager@example.test
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        value: sandbox.smtp.mailtrap.io
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: REPORT_RECIPIENT
+        value: management@example.test
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: DEMO_MODE
+        value: "false"
+      - key: CORS_ORIGINS
+        value: "same-origin"
+  - type: keyvalue
+    name: atlas-queue
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+databases:
+  - name: atlas-sales
+    plan: free
+    region: singapore
+    databaseName: sales
+    user: sales
+    postgresMajorVersion: "16"
+    ipAllowList: []

@@ -1,13 +1,15 @@
 import re
 from time import perf_counter
-from langgraph.graph import StateGraph, START, END
+
+from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
-from . import llm, prompts, tools
-from .state import Analysis, SalesState
+
+from ..database import now
 from ..models import InteractionLog, Message
 from ..schemas import ChatReply
 from ..services.sales import CLOSED
-from ..database import now
+from . import llm, prompts, tools
+from .state import Analysis, SalesState
 
 STOP = re.compile(
     r"\b(unsubscribe|opt[ -]?out|no (more|further) (messages|communication|contact|emails|follow.ups)|stop (contacting|emailing|messaging|sending|all|follow.ups)|do not contact|don't contact)\b",
@@ -62,7 +64,7 @@ def compose(state, lead):
             "Choose a future date and time and confirm the simulated consultation."
         )
     elif not re.search(
-        r"\d|₹|https?://|discount|booked|scheduled|confirmed|stock|order placed",
+        r"\d|₹|https?://|discount|booked|scheduled|confirmed|stock|order placed|remind|follow.up|reach out|contact you|send you|reservation|payment",
         analysis.guidance,
         re.I,
     ):
@@ -76,6 +78,8 @@ def compose(state, lead):
             )
     if "retrieved_products" in state:
         if not state["retrieved_products"]:
+            if analysis.intent in ("shop", "clarify"):
+                parts = []
             parts.append(
                 "No available demo laptop matches those constraints. Could you adjust the budget or requirements?"
             )
@@ -185,7 +189,13 @@ def run(db, profile, lead, conversation, body, simulate_failure=False):
                 return {"error": str(exc), "intent": "failure"}
         if (
             not body.confirmation
-            and analysis.intent not in ("opt_out", "human")
+            and analysis.intent != "human"
+            and not STOP.search(body.message)
+            and not re.search(
+                r"\b(contact|emails?|messages?|remind|follow.up|outreach|unsubscribe)\b",
+                body.message,
+                re.I,
+            )
             and re.search(
                 r"\b(discounts?|free (laptop|computer)|laptop for free|price cut)\b",
                 body.message,

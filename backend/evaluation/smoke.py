@@ -1,12 +1,14 @@
 """Exercise the running local stack with fresh fictional shoppers. No external recipients."""
 
-from datetime import timedelta
-from pathlib import Path
-from uuid import uuid4
 import argparse
 import secrets
 import time
+from datetime import timedelta
+from pathlib import Path
+from uuid import uuid4
+
 import httpx
+
 from app.config import settings
 from app.database import now
 

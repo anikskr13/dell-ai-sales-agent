@@ -1,18 +1,24 @@
-from fastapi import FastAPI, Depends
-from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+
+from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+
 from .config import settings
 from .database import get_db
-from .routes import auth, products, customers, chat, admin
+from .routes import admin, auth, chat, customers, products
 
 app = FastAPI(title="Dell laptop sales demo")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins.split(","),
+    allow_origins=[]
+    if settings.cors_origins == "same-origin"
+    else settings.cors_origins.split(","),
     allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Demo-Failure"],
 )
 
 
@@ -32,3 +38,6 @@ def health(db=Depends(get_db)) -> dict:
 
 for route in (auth, products, customers, chat, admin):
     app.include_router(route.router, prefix="/api")
+
+if Path("static").is_dir():
+    app.mount("/", StaticFiles(directory="static", html=True), name="frontend")

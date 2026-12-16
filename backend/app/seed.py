@@ -1,10 +1,12 @@
 import json
 from datetime import date
 from pathlib import Path
+
 from sqlalchemy import select
+
 from .agent import retrieval
-from .database import Session
 from .config import settings
+from .database import Session
 from .models import KnowledgeChunk, Product, User
 from .routes.auth import hasher
 

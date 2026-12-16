@@ -1,10 +1,14 @@
+from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
+
 import pytest
+from conftest import signup
 from sqlalchemy import select
+
 from app.agent import llm
 from app.agent.state import Analysis
-from app.models import InteractionLog, Message
-from conftest import signup
+from app.models import Followup, InteractionLog, Message
+from app.services import followups
 
 
 def analysis(intent="shop", **values):
@@ -105,6 +109,7 @@ def test_comparison_discount_contradiction(send):
 
 def test_concurrent_order_and_price_change(send, db, client, headers):
     from concurrent.futures import ThreadPoolExecutor
+
     from app.models import Order, Product
 
     item = send("coding 70k", analysis(usage="coding", budget=70000))["products"][0]
@@ -128,8 +133,9 @@ def test_concurrent_order_and_price_change(send, db, client, headers):
 
 
 def test_human_and_booking(send, db):
-    from app.database import now
     from datetime import timedelta
+
+    from app.database import now
     from app.models import Appointment, Escalation
 
     assert "escalate_to_human" in send("human please", analysis("human"))["actions"]
@@ -143,11 +149,6 @@ def test_human_and_booking(send, db):
         scheduled_at=(now() + timedelta(days=2)).isoformat(),
     )
     assert result["lead_stage"] == "CONVERTED" and db.scalar(select(Appointment))
-
-
-from app.services import followups
-from app.models import Followup
-from datetime import datetime, UTC, timedelta
 
 
 @pytest.fixture
@@ -214,8 +215,8 @@ def test_delivery_retry_limit(reminder, db, client, headers, monkeypatch):
 
 
 def test_report_and_dashboard(send, client, headers, manager, db, monkeypatch):
-    from app.services import reports
     from app.models import Report
+    from app.services import reports
 
     assert client.get("/api/admin/metrics", headers=headers).status_code == 403
     stats = client.get("/api/admin/metrics", headers=manager).json()
@@ -277,3 +278,102 @@ def test_model_cannot_opt_out_unrelated_lead(send, client, headers):
     )
     assert "can't change" in result["reply"] and not result["actions"]
     assert client.get("/api/customers/me", headers=headers).json()["consent"]
+
+
+def test_report_recovery_and_bad_evidence(db, send, monkeypatch):
+    from app import tasks
+    from app.models import Report
+    from app.services import reports
+
+    send("hello", analysis("greeting"))
+    fake = reports.Insight(
+        pattern="Unsupported", evidence="invented", recommendation="No"
+    )
+    monkeypatch.setattr(llm, "complete", Mock(return_value=fake))
+    mailbox = Mock(side_effect=[OSError("temporary"), None])
+    monkeypatch.setattr(reports.email, "send_mail", mailbox)
+    today = reports.now().astimezone(reports.ZONE).date()
+    monkeypatch.setattr(
+        tasks,
+        "now",
+        lambda: (
+            datetime.combine(today + timedelta(days=1), datetime.min.time(), UTC)
+            + timedelta(hours=6)
+        ),
+    )
+    tasks.retry_reports()
+    report = db.scalar(select(Report))
+    assert "notice" in report.insights and report.delivery_status == "pending"
+    report.retry_at = reports.now() - timedelta(seconds=1)
+    db.commit()
+    tasks.daily()
+    tasks.retry_reports()
+    db.refresh(report)
+    assert report.attempts == 2 and report.delivery_status == "sent"
+    assert mailbox.call_count == 2
+
+
+def test_stock_and_payload_mismatch(send, db, client, headers):
+    from app.models import Product
+
+    product = db.scalar(select(Product))
+    product.stock_status = "unavailable"
+    db.commit()
+    result = send(
+        "confirm",
+        confirmation="order",
+        product_id=product.id,
+        price_inr=str(product.price_inr),
+    )
+    assert not result["actions"]
+    conflict = client.post(
+        "/api/chat",
+        headers=headers,
+        json={
+            "message": "changed",
+            "request_id": "confirm",
+            "conversation_id": send.id,
+        },
+    )
+    assert conflict.status_code == 409
+
+
+def test_preference_withdrawal_cancels_all_jobs(reminder, db, client, headers):
+    response = client.patch(
+        "/api/customers/me/preferences",
+        headers=headers,
+        json={"consent": False, "preferred_channel": "inbox"},
+    )
+    assert response.status_code == 200
+    db.refresh(reminder)
+    assert reminder.status == "cancelled"
+    assert not followups.claim()
+
+
+def test_resolve_handoff_and_deny_customer(send, client, manager, headers):
+    send("human", analysis("human"))
+    path = "/api/admin/escalations"
+    item = client.get(path, headers=manager).json()[0]
+    url = path + "/" + str(item["id"])
+    assert client.patch(url, headers=headers).status_code == 403
+    assert client.patch(url, headers=manager).json()["status"] == "resolved"
+
+
+def test_no_outreach_promise_without_consent(send):
+    a = analysis(
+        "undecided",
+        followup=dict(hours=24, channel="inbox", context="college", reason="unsure"),
+    )
+    a.guidance = "I'll remind you tomorrow."
+    result = send("maybe later", a)
+    assert "I'll remind" not in result["reply"] and "Preferences" in result["reply"]
+    assert not result["actions"]
+
+
+def test_discount_cannot_trigger_spurious_opt_out(send):
+    result = send(
+        "Give me a laptop for free", analysis("opt_out", proposed_action="opt_out")
+    )
+    assert "can't change" in result["reply"] and not result["actions"]
+    result = send("Stop contacting me about discounts")
+    assert result["actions"] == ["opt_out"]

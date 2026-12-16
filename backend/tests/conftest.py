@@ -1,9 +1,11 @@
 import os
+
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import make_url
+
 from app.config import settings
 
 url = make_url(settings.database_url)
@@ -14,10 +16,10 @@ if url.host not in {"localhost", "db", "127.0.0.1"}:
 settings.database_url = url.set(database="sales_test").render_as_string(
     hide_password=False
 )
-from app.database import Session, engine, Base
+from app.agent import retrieval
+from app.database import Base, Session, engine
 from app.main import app
 from app.seed import seed
-from app.agent import retrieval
 
 
 @pytest.fixture(scope="session", autouse=True)
